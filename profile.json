@@ -1,0 +1,218 @@
+{
+  "chapter": 20,
+  "title": "Expense and Travel Authorization Hub",
+  "concept": "Identity, Authentication, Authorization and Delegated Access",
+  "domain": "Travel Finance",
+  "policy": "Define OAuth-based identity flows per supported spec profile, token audience, scopes, expiry, revocation and audit.",
+  "entities": [
+    "Principal",
+    "delegation grant",
+    "scope",
+    "expense",
+    "approval decision"
+  ],
+  "capabilities": [
+    {
+      "name": "expense_draft",
+      "description": "Prepare a bounded synthetic expense preview when the current delegation permits it; finance approval is required and no payment occurs.",
+      "server": "primary",
+      "output_model": "ExpenseDraftResult",
+      "parameter_schema": {"type": "object", "properties": {"audience": {"type": "string", "default": "expense-api", "maxLength": 128}, "scope": {"type": "string", "default": "expense.draft", "maxLength": 128}, "at": {"type": "string", "default": "2026-11-10T12:00:00+00:00", "format": "date-time"}, "amount_minor": {"type": "integer", "default": 12500, "minimum": 1, "maximum": 10000000}}, "additionalProperties": false},
+      "example_parameters": {"audience": "expense-api", "scope": "expense.draft", "at": "2026-11-10T12:00:00+00:00", "amount_minor": 12500}
+    },
+    {
+      "name": "delegated_authorization",
+      "description": "Evaluate the synthetic grant's audience, required scope, expiry and revocation without issuing an OAuth token.",
+      "server": "primary",
+      "output_model": "DelegatedAuthorizationResult",
+      "parameter_schema": {"type": "object", "properties": {"audience": {"type": "string", "default": "expense-api", "maxLength": 128}, "scope": {"type": "string", "default": "expense.draft", "maxLength": 128}, "at": {"type": "string", "default": "2026-11-10T12:00:00+00:00", "format": "date-time"}}, "additionalProperties": false},
+      "example_parameters": {"audience": "expense-api", "scope": "expense.draft", "at": "2026-11-10T12:00:00+00:00"}
+    },
+    {
+      "name": "policy_lookup",
+      "description": "Retrieve the versioned standard synthetic expense policy and its amount ceiling.",
+      "server": "primary",
+      "output_model": "PolicyLookupResult",
+      "parameter_schema": {"type": "object", "properties": {"policy_id": {"type": "string", "default": "standard-expense", "enum": ["standard-expense"]}}, "additionalProperties": false},
+      "example_parameters": {"policy_id": "standard-expense"}
+    },
+    {
+      "name": "approval_status",
+      "description": "Read whether a local synthetic expense draft has been approved; no payment is initiated.",
+      "server": "primary",
+      "output_model": "ApprovalStatusResult",
+      "parameter_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+      "example_parameters": {}
+    }
+  ],
+  "servers": [
+    "primary"
+  ],
+  "read_only": false,
+  "workflow": "delegation-review",
+  "records": [
+    {
+      "id": "a26a28d5-10a7-4d3d-a1fc-dfdaf300b980",
+      "workspace": "workspace-east",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Principal / synthetic alpha",
+      "kind": "Principal",
+      "data": {
+        "grant": {
+          "audience": "expense-api",
+          "scopes": [
+            "expense.draft"
+          ],
+          "expires_at": "2027-01-01T00:00:00+00:00",
+          "revoked": false
+        }
+      }
+    },
+    {
+      "id": "9e8fa09a-c10e-400d-ac85-1f8782ecf282",
+      "workspace": "workspace-east",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Principal / synthetic beta",
+      "kind": "Principal",
+      "data": {
+        "grant": {
+          "audience": "expense-api",
+          "scopes": [
+            "expense.draft"
+          ],
+          "expires_at": "2027-01-01T00:00:00+00:00",
+          "revoked": false
+        }
+      }
+    },
+    {
+      "id": "88d6a929-2cb2-4fb9-96d3-198170a51cf2",
+      "workspace": "workspace-west",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Principal / synthetic alpha",
+      "kind": "Principal",
+      "data": {
+        "grant": {
+          "audience": "expense-api",
+          "scopes": [
+            "expense.draft"
+          ],
+          "expires_at": "2027-01-01T00:00:00+00:00",
+          "revoked": false
+        }
+      }
+    },
+    {
+      "id": "dd2d6dc8-6567-4ba7-b1b6-d35961ab6361",
+      "workspace": "workspace-west",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Principal / synthetic beta",
+      "kind": "Principal",
+      "data": {
+        "grant": {
+          "audience": "expense-api",
+          "scopes": [
+            "expense.draft"
+          ],
+          "expires_at": "2027-01-01T00:00:00+00:00",
+          "revoked": false
+        }
+      }
+    }
+  ],
+  "example_parameters": {
+    "audience": "expense-api",
+    "scope": "expense.draft",
+    "at": "2026-11-10T12:00:00+00:00",
+    "amount_minor": 12500
+  },
+  "denied_parameters": {
+    "audience": "other-api",
+    "scope": "expense.draft",
+    "at": "2026-11-10T12:00:00+00:00",
+    "amount_minor": 12500
+  },
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "audience": {
+        "type": "string",
+        "default": "expense-api",
+        "maxLength": 128
+      },
+      "scope": {
+        "type": "string",
+        "default": "expense.draft",
+        "maxLength": 128
+      },
+      "at": {
+        "type": "string",
+        "default": "2026-11-10T12:00:00+00:00",
+        "format": "date-time"
+      },
+      "amount_minor": {
+        "type": "integer",
+        "default": 12500,
+        "minimum": 0,
+        "maximum": 10000000
+      },
+      "policy_id": {
+        "type": "string",
+        "default": "standard-expense",
+        "enum": ["standard-expense"]
+      }
+    },
+    "additionalProperties": false
+  },
+  "record_schema": {
+    "type": "object",
+    "properties": {
+      "grant": {
+        "type": "object",
+        "properties": {
+          "audience": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "audience",
+          "scopes",
+          "expires_at",
+          "revoked"
+        ]
+      }
+    },
+    "required": [
+      "grant"
+    ]
+  },
+  "ui_port": 5193,
+  "api_port": 8020,
+  "accent": "#34746c",
+  "personas": [
+    "Employee",
+    "finance approver",
+    "identity administrator"
+  ],
+  "limitations": [
+    "Synthetic fixtures only; no external-system operation, professional decision or compliance certification.",
+    "Public local demo identities are not production authentication.",
+    "Audience/scope/expiry/revocation simulation, not a production OAuth authorization server."
+  ]
+}

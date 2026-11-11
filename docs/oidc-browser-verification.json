@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks": [
+    "real Keycloak authorization-code redirect",
+    "PKCE S256 exchange",
+    "server-verified identity",
+    "authorized MCP resource retrieval",
+    "no access token in browser storage",
+    "demo impersonation controls hidden",
+    "mobile containment",
+    "signed-scope asynchronous MCP review",
+    "logout removes locally held workflow data"
+  ],
+  "verified_at": "2026-11-10T08:22:42.568Z"
+}

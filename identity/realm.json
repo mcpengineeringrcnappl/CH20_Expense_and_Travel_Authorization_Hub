@@ -1,0 +1,42 @@
+{
+  "realm": "mcp-expenses",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 60,
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "mcp-expense-ui",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://127.0.0.1:5193/auth/callback", "http://localhost:5193/auth/callback"],
+      "webOrigins": ["http://127.0.0.1:5193", "http://localhost:5193"],
+      "attributes": {"pkce.code.challenge.method": "S256"},
+      "protocolMappers": [
+        {"name": "expense audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper", "config": {"included.custom.audience": "expense-api", "access.token.claim": "true"}},
+        {"name": "actor", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-attribute-mapper", "config": {"user.attribute": "mcp_actor", "claim.name": "mcp_actor", "jsonType.label": "String", "access.token.claim": "true"}},
+        {"name": "scope", "protocol": "openid-connect", "protocolMapper": "oidc-usermodel-attribute-mapper", "config": {"user.attribute": "mcp_scope", "claim.name": "mcp_scope", "jsonType.label": "String", "access.token.claim": "true"}}
+      ]
+    },
+    {
+      "clientId": "mcp-expense-verification",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "local-verification-only-not-a-production-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {"name": "expense audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper", "config": {"included.custom.audience": "expense-api", "access.token.claim": "true"}},
+        {"name": "actor", "protocol": "openid-connect", "protocolMapper": "oidc-hardcoded-claim-mapper", "config": {"claim.name": "mcp_actor", "claim.value": "demo-operator", "jsonType.label": "String", "access.token.claim": "true"}},
+        {"name": "scope", "protocol": "openid-connect", "protocolMapper": "oidc-hardcoded-claim-mapper", "config": {"claim.name": "mcp_scope", "claim.value": "context.read review.propose", "jsonType.label": "String", "access.token.claim": "true"}}
+      ]
+    }
+  ],
+  "users": [
+    {"username": "operator", "enabled": true, "firstName": "Lab", "lastName": "Operator", "email": "operator@example.test", "emailVerified": true, "attributes": {"mcp_actor": ["demo-operator"], "mcp_scope": ["context.read review.propose"]}, "credentials": [{"type": "password", "value": "local-operator-only", "temporary": false}]},
+    {"username": "reviewer", "enabled": true, "firstName": "Lab", "lastName": "Reviewer", "email": "reviewer@example.test", "emailVerified": true, "attributes": {"mcp_actor": ["demo-reviewer"], "mcp_scope": ["context.read review.decide"]}, "credentials": [{"type": "password", "value": "local-reviewer-only", "temporary": false}]}
+  ]
+}

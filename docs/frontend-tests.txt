@@ -1,0 +1,16 @@
+
+> mcp-ch20-expense-and-travel-authorization-hub@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /tmp/chapter-frontend-7d7HZh
+
+ ✓ src/auth.test.tsx (2 tests) 38ms
+ ✓ src/WorkflowLifecycle.test.tsx (2 tests) 98ms
+ ✓ src/learning.test.tsx (10 tests) 268ms
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  02:58:17
+   Duration  1.01s (environment 52%, tests 20%, transform 11%, setup 9%, import 7%)
+
